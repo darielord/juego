@@ -7,6 +7,8 @@ export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    let frameId = 0;
+
     const canvas = ref.current;
 
     if (canvas === null) {
@@ -31,19 +33,27 @@ export function GameCanvas() {
           sprite.frameCount,
         );
 
-        ctx.drawImage(
-          sprite.image,
-          rect.x,
-          rect.y,
-          rect.width,
-          rect.height,
-          100,
-          100,
-          sprite.frameWidth,
-          sprite.frameHeight,
-        );
+        const draw = () => {
+          ctx.fillStyle = "gray";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(
+            sprite.image,
+            rect.x,
+            rect.y,
+            rect.width,
+            rect.height,
+            100,
+            100,
+            sprite.frameWidth,
+            sprite.frameHeight,
+          );
+          frameId = requestAnimationFrame(draw);
+        };
+        frameId = requestAnimationFrame(draw);
       })
       .catch((e) => console.error(e));
+
+    return () => cancelAnimationFrame(frameId);
   }, []);
 
   return <canvas ref={ref} width={640} height={360}></canvas>;
