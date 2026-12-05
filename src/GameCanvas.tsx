@@ -26,6 +26,8 @@ export function GameCanvas() {
 
     loadSprite(RUNNER)
       .then((sprite) => {
+        let last = 0;
+
         const rect = frameRect(
           3,
           sprite.frameWidth,
@@ -33,7 +35,10 @@ export function GameCanvas() {
           sprite.frameCount,
         );
 
-        const draw = () => {
+        const draw = (now: number) => {
+          const delta = last === 0 ? 0 : now - last;
+          console.log(delta);
+          last = now;
           ctx.fillStyle = "gray";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(
