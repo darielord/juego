@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { loadSprite } from "./sprite";
 import { RUNNER } from "./sprite";
+import { frameRect } from "./frameRect";
 
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -23,12 +24,19 @@ export function GameCanvas() {
 
     loadSprite(RUNNER)
       .then((sprite) => {
-        ctx.drawImage(
-          sprite.image,
-          0,
-          0,
+        const rect = frameRect(
+          3,
           sprite.frameWidth,
           sprite.frameHeight,
+          sprite.frameCount,
+        );
+
+        ctx.drawImage(
+          sprite.image,
+          rect.x,
+          rect.y,
+          rect.width,
+          rect.height,
           100,
           100,
           sprite.frameWidth,
