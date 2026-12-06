@@ -35,10 +35,17 @@ export function GameCanvas() {
 
         let elapsed = 0;
         let index = 0;
+        let x = 100;
+        const SPEED = 200;
 
         const draw = (now: number) => {
           console.log(keyboard.pressed.has("ArrowRight"));
           const delta = last === 0 ? 0 : now - last;
+          if (keyboard.pressed.has("ArrowRight")) {
+            x += (SPEED * delta) / 1000;
+          } else if (keyboard.pressed.has("ArrowLeft")) {
+            x -= (SPEED * delta) / 1000;
+          }
           elapsed += delta;
 
           if (elapsed >= 100) {
@@ -61,7 +68,7 @@ export function GameCanvas() {
             rect.y,
             rect.width,
             rect.height,
-            100,
+            x,
             100,
             sprite.frameWidth,
             sprite.frameHeight,
