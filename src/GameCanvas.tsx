@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { loadSprite } from "./sprite";
 import { RUNNER } from "./sprite";
 import { frameRect } from "./frameRect";
+import { clamp } from "./clamp";
 
 import { createKeyboard } from "./keys";
 
@@ -52,6 +53,9 @@ export function GameCanvas() {
 
             x -= (SPEED * delta) / 1000;
           }
+
+          x = clamp(x, 0, canvas.width - sprite.frameWidth);
+
           elapsed += delta;
 
           if (elapsed >= 100) {
