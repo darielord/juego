@@ -3,6 +3,8 @@ import { loadSprite } from "./sprite";
 import { RUNNER } from "./sprite";
 import { frameRect } from "./frameRect";
 
+import { createKeyboard } from "./keys";
+
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -20,6 +22,9 @@ export function GameCanvas() {
     if (ctx === null) {
       return;
     }
+
+    const keyboard = createKeyboard();
+
     ctx.fillStyle = "gray";
 
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -28,16 +33,25 @@ export function GameCanvas() {
       .then((sprite) => {
         let last = 0;
 
-        const rect = frameRect(
-          3,
-          sprite.frameWidth,
-          sprite.frameHeight,
-          sprite.frameCount,
-        );
+        let elapsed = 0;
+        let index = 0;
 
         const draw = (now: number) => {
+          console.log(keyboard.pressed.has("ArrowRight"));
           const delta = last === 0 ? 0 : now - last;
-          console.log(delta);
+          elapsed += delta;
+
+          if (elapsed >= 100) {
+            elapsed = 0;
+            index = (index + 1) % sprite.frameCount;
+          }
+          const rect = frameRect(
+            index,
+            sprite.frameWidth,
+            sprite.frameHeight,
+            sprite.frameCount,
+          );
+
           last = now;
           ctx.fillStyle = "gray";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -58,7 +72,10 @@ export function GameCanvas() {
       })
       .catch((e) => console.error(e));
 
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      keyboard.dispose();
+    };
   }, []);
 
   return <canvas ref={ref} width={640} height={360}></canvas>;
