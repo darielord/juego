@@ -48,6 +48,7 @@ export function GameCanvas() {
         let index = 0;
         let x = 100;
         let coins: Coin[] = [];
+        let score = 0;
         let spawnTimer = 0;
 
         let facingLeft = false;
@@ -71,6 +72,15 @@ export function GameCanvas() {
             width: sprite.frameWidth,
             height: sprite.frameHeight,
           };
+          const caught = coins.filter((c) =>
+            overlaps(playerRect, {
+              x: c.x,
+              y: c.y,
+              width: c.size,
+              height: c.size,
+            }),
+          );
+          score += caught.length;
 
           coins = coins.filter(
             (c) =>
@@ -113,6 +123,12 @@ export function GameCanvas() {
           ctx.fillStyle = "gold";
 
           coins.forEach((c) => ctx.fillRect(c.x, c.y, c.size, c.size));
+
+          ctx.fillStyle = "white";
+
+          ctx.font = "24px sans-serif";
+
+          ctx.fillText(`Score: ${score}`, 10, 30);
 
           ctx.save();
 
