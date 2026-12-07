@@ -4,6 +4,12 @@ import { RUNNER } from "./sprite";
 import { frameRect } from "./frameRect";
 import { clamp } from "./clamp";
 
+import { spawnCoin } from "./coin";
+
+import { fallCoin } from "./coin";
+
+import type { Coin } from "./coin";
+
 import { createKeyboard } from "./keys";
 
 export function GameCanvas() {
@@ -37,13 +43,24 @@ export function GameCanvas() {
         let elapsed = 0;
         let index = 0;
         let x = 100;
+        let coins: Coin[] = [];
+        let spawnTimer = 0;
 
         let facingLeft = false;
         const SPEED = 200;
 
         const draw = (now: number) => {
-          console.log(keyboard.pressed.has("ArrowRight"));
           const delta = last === 0 ? 0 : now - last;
+
+          spawnTimer += delta;
+
+          if (spawnTimer >= 1000) {
+            spawnTimer = 0;
+            coins = [...coins, spawnCoin(canvas.width, 30, 120)];
+          }
+
+          coins = coins.map((c) => fallCoin(c, delta));
+
           if (keyboard.pressed.has("ArrowRight")) {
             facingLeft = false;
 
@@ -72,6 +89,10 @@ export function GameCanvas() {
           last = now;
           ctx.fillStyle = "gray";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "gold";
+
+          coins.forEach((c) => ctx.fillRect(c.x, c.y, c.size, c.size));
+
           ctx.save();
 
           const drawX = facingLeft ? 0 : x;
