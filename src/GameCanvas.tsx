@@ -12,6 +12,10 @@ import type { Coin } from "./coin";
 
 import { createKeyboard } from "./keys";
 
+import { overlaps } from "./collision";
+
+import { type Rect } from "./frameRect";
+
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -60,6 +64,23 @@ export function GameCanvas() {
           }
 
           coins = coins.map((c) => fallCoin(c, delta));
+
+          const playerRect: Rect = {
+            x,
+            y: 100,
+            width: sprite.frameWidth,
+            height: sprite.frameHeight,
+          };
+
+          coins = coins.filter(
+            (c) =>
+              !overlaps(playerRect, {
+                x: c.x,
+                y: c.y,
+                width: c.size,
+                height: c.size,
+              }) && c.y < canvas.height,
+          );
 
           if (keyboard.pressed.has("ArrowRight")) {
             facingLeft = false;
