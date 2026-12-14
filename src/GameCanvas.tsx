@@ -16,6 +16,10 @@ import { overlaps } from "./collision";
 
 import { type Rect } from "./frameRect";
 
+type GameState = "playing" | "gameOver";
+
+const GAME_TIME = 30000;
+
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -49,6 +53,9 @@ export function GameCanvas() {
         let x = 100;
         let coins: Coin[] = [];
         let score = 0;
+        let state: GameState = "playing";
+        let timeLeft = GAME_TIME;
+
         let spawnTimer = 0;
 
         let facingLeft = false;
@@ -57,59 +64,77 @@ export function GameCanvas() {
         const draw = (now: number) => {
           const delta = last === 0 ? 0 : now - last;
 
-          spawnTimer += delta;
-
-          if (spawnTimer >= 1000) {
-            spawnTimer = 0;
-            coins = [...coins, spawnCoin(canvas.width, 30, 120)];
+          if (state === "playing") {
+            timeLeft -= delta;
           }
 
-          coins = coins.map((c) => fallCoin(c, delta));
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            state = "gameOver";
+          }
+          if (state === "gameOver" && keyboard.pressed.has("Enter")) {
+            timeLeft = GAME_TIME;
+            state = "playing";
+            score = 0;
+            coins = [];
+            spawnTimer = 0;
+            x = 100;
+          }
 
-          const playerRect: Rect = {
-            x,
-            y: 100,
-            width: sprite.frameWidth,
-            height: sprite.frameHeight,
-          };
-          const caught = coins.filter((c) =>
-            overlaps(playerRect, {
-              x: c.x,
-              y: c.y,
-              width: c.size,
-              height: c.size,
-            }),
-          );
-          score += caught.length;
+          if (state === "playing") {
+            spawnTimer += delta;
 
-          coins = coins.filter(
-            (c) =>
-              !overlaps(playerRect, {
+            if (spawnTimer >= 1000) {
+              spawnTimer = 0;
+              coins = [...coins, spawnCoin(canvas.width, 30, 120)];
+            }
+            coins = coins.map((c) => fallCoin(c, delta));
+            const playerRect: Rect = {
+              x,
+              y: 100,
+              width: sprite.frameWidth,
+              height: sprite.frameHeight,
+            };
+            const caught = coins.filter((c) =>
+              overlaps(playerRect, {
                 x: c.x,
                 y: c.y,
                 width: c.size,
                 height: c.size,
-              }) && c.y < canvas.height,
-          );
+              }),
+            );
+            score += caught.length;
 
-          if (keyboard.pressed.has("ArrowRight")) {
-            facingLeft = false;
+            coins = coins.filter(
+              (c) =>
+                !overlaps(playerRect, {
+                  x: c.x,
+                  y: c.y,
+                  width: c.size,
+                  height: c.size,
+                }) && c.y < canvas.height,
+            );
 
-            x += (SPEED * delta) / 1000;
-          } else if (keyboard.pressed.has("ArrowLeft")) {
-            facingLeft = true;
+            if (keyboard.pressed.has("ArrowRight")) {
+              facingLeft = false;
 
-            x -= (SPEED * delta) / 1000;
+              x += (SPEED * delta) / 1000;
+            } else if (keyboard.pressed.has("ArrowLeft")) {
+              facingLeft = true;
+
+              x -= (SPEED * delta) / 1000;
+            }
+
+            x = clamp(x, 0, canvas.width - sprite.frameWidth);
+
+            elapsed += delta;
+
+            if (elapsed >= 100) {
+              elapsed = 0;
+              index = (index + 1) % sprite.frameCount;
+            }
           }
 
-          x = clamp(x, 0, canvas.width - sprite.frameWidth);
-
-          elapsed += delta;
-
-          if (elapsed >= 100) {
-            elapsed = 0;
-            index = (index + 1) % sprite.frameCount;
-          }
           const rect = frameRect(
             index,
             sprite.frameWidth,
@@ -130,6 +155,19 @@ export function GameCanvas() {
 
           ctx.fillText(`Score: ${score}`, 10, 30);
 
+          ctx.fillText(`Time: ${Math.ceil(timeLeft / 1000)}`, 10, 60);
+
+          if (state === "gameOver") {
+            ctx.textAlign = "center";
+            ctx.fillText("Game over", canvas.width / 2, canvas.height / 2);
+            ctx.fillText(
+              "Press Enter to restart",
+              canvas.width / 2,
+              canvas.height / 2 + 40,
+            );
+
+            ctx.textAlign = "left";
+          }
           ctx.save();
 
           const drawX = facingLeft ? 0 : x;
