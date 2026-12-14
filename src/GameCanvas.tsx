@@ -20,6 +20,10 @@ type GameState = "playing" | "gameOver";
 
 const GAME_TIME = 30000;
 
+export function coinRect(c: Coin): Rect {
+  return { x: c.x, y: c.y, width: c.size, height: c.size };
+}
+
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -96,23 +100,12 @@ export function GameCanvas() {
               height: sprite.frameHeight,
             };
             const caught = coins.filter((c) =>
-              overlaps(playerRect, {
-                x: c.x,
-                y: c.y,
-                width: c.size,
-                height: c.size,
-              }),
+              overlaps(playerRect, coinRect(c)),
             );
             score += caught.length;
 
             coins = coins.filter(
-              (c) =>
-                !overlaps(playerRect, {
-                  x: c.x,
-                  y: c.y,
-                  width: c.size,
-                  height: c.size,
-                }) && c.y < canvas.height,
+              (c) => !overlaps(playerRect, coinRect(c)) && c.y < canvas.height,
             );
 
             if (keyboard.pressed.has("ArrowRight")) {
